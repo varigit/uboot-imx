@@ -18,6 +18,8 @@
 #include <asm/gpio.h>
 #include <linux/delay.h>
 
+#include "../common/imx9_eeprom.h"
+
 DECLARE_GLOBAL_DATA_PTR;
 
 int spl_board_boot_device(enum boot_device boot_dev_spl)
@@ -41,6 +43,7 @@ int spl_board_boot_device(enum boot_device boot_dev_spl)
 
 void spl_board_init(void)
 {
+	struct var_eeprom *ep = VAR_EEPROM_DATA;
 	int ret;
 	u32 bd;
 
@@ -65,6 +68,11 @@ void spl_board_init(void)
 
 	if (IS_ENABLED(CONFIG_SPL_IMX_QB))
 		spl_qb_save();
+
+	memset(ep, 0, sizeof(*ep));
+	ret = var_eeprom_read_header(ep);
+	if (ret)
+		printf("Failed to read EEPROM header: %d\n", ret);
 }
 
 void board_init_f(ulong dummy)
