@@ -16,7 +16,7 @@
 #include <video_bridge.h>
 #include <linux/delay.h>
 
-#include "../videomodes.h"
+#include "../../videomodes.h"
 
 #define LCDIFV3_CTRL 0x0
 #define LCDIFV3_CTRL_SET 0x4
