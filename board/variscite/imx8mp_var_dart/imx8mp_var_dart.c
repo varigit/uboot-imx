@@ -480,17 +480,20 @@ int board_late_init(void)
 		if (board_id == BOARD_ID_SOM) {
 			env_set("board_name", "VAR-SOM-MX8M-PLUS");
 			env_set("console", "ttymxc1,115200");
+			env_set("backlight_gpio", "GPIO5_5");
 
 			var_carrier_eeprom_read(CARRIER_EEPROM_BUS_SOM, CARRIER_EEPROM_ADDR,
 						&carrier_eeprom);
 		} else if (board_id == BOARD_ID_DART) {
 			env_set("board_name", "DART-MX8M-PLUS");
+			env_set("backlight_gpio", "GPIO1_1");
 
 			var_carrier_eeprom_read(CARRIER_EEPROM_BUS_DART, CARRIER_EEPROM_ADDR,
 						&carrier_eeprom);
 		} else if (board_id == BOARD_ID_SMARC) {
 			env_set("board_name", "VAR-SMARC-MX8M-PLUS");
 			env_set("console", "ttymxc1,115200");
+			env_set("backlight_gpio", "GPIO5_5");
 			var_carrier_eeprom_read(CARRIER_EEPROM_BUS_SMARC, CARRIER_EEPROM_ADDR,
 						&carrier_eeprom);
 		}
