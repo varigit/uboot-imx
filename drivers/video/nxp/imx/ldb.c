@@ -10,8 +10,10 @@
 
 #include <clk.h>
 #include <dm.h>
+#include <dm/device_compat.h>
 #include <log.h>
 #include <panel.h>
+#include <string.h>
 #include <video_bridge.h>
 #include <asm/io.h>
 #include <linux/delay.h>
@@ -39,6 +41,34 @@ struct imx_ldb_priv {
 	struct udevice *lvds1;
 	struct udevice *lvds2;
 };
+
+static int imx_ldb_parse_mapping(struct udevice *panel, bool *jeida,
+				 bool *bpp24)
+{
+	const char *mapping = dev_read_string(panel, "data-mapping");
+
+	if (!mapping) {
+		*jeida = false;
+		*bpp24 = true;
+		return 0;
+	}
+
+	if (!strcmp(mapping, "jeida-18")) {
+		*jeida = true;
+		*bpp24 = false;
+	} else if (!strcmp(mapping, "jeida-24")) {
+		*jeida = true;
+		*bpp24 = true;
+	} else if (!strcmp(mapping, "vesa-24")) {
+		*jeida = false;
+		*bpp24 = true;
+	} else {
+		dev_err(panel, "unsupported data mapping '%s'\n", mapping);
+		return -EINVAL;
+	}
+
+	return 0;
+}
 
 static int imx_ldb_set_backlight(struct udevice *dev, int percent)
 {
@@ -107,16 +137,17 @@ static int imx_ldb_attach(struct udevice *dev)
 {
 	struct imx_ldb_priv *priv = dev_get_priv(dev);
 	struct display_timing timings;
-	bool format_jeida = false;
-	bool format_24bpp = true;
+	bool format_jeida, format_24bpp;
 	u32 ldb_ctrl = 0, lvds_ctrl;
 	ulong ldb_rate;
 	int ret;
 
-	/* TODO: update the 24bpp/jeida booleans with proper checks when they
-	 * will be supported.
-	 */
 	if (priv->lvds1) {
+		ret = imx_ldb_parse_mapping(priv->lvds1, &format_jeida,
+					    &format_24bpp);
+		if (ret)
+			return ret;
+
 		ret = panel_get_display_timing(priv->lvds1, &timings);
 		if (ret) {
 			ret = ofnode_decode_display_timing(dev_ofnode(priv->lvds1),
@@ -137,6 +168,11 @@ static int imx_ldb_attach(struct udevice *dev)
 	}
 
 	if (priv->lvds2) {
+		ret = imx_ldb_parse_mapping(priv->lvds2, &format_jeida,
+					    &format_24bpp);
+		if (ret)
+			return ret;
+
 		ret = panel_get_display_timing(priv->lvds2, &timings);
 		if (ret) {
 			ret = ofnode_decode_display_timing(dev_ofnode(priv->lvds2),
