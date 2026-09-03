@@ -53,6 +53,8 @@
 
 #define LCDIFV3_INT_STATUS_D0 0x24
 #define   INT_STATUS_D0_VS_BLANK BIT(2)
+#define LCDIFV3_INT_ENABLE_D1 0x34
+#define   INT_ENABLE_D1_PLANE_PANIC_EN BIT(0)
 
 #define LCDIFV3_CTRLDESCL0_1 0x200
 #define   CTRLDESCL0_1_WIDTH(x) ((x) & 0xffff)
@@ -70,6 +72,10 @@
 #define     BPP32_ARGB8888 0x9
 #define   CTRLDESCL0_5_SHADOW_LOAD_EN BIT(30)
 #define   CTRLDESCL0_5_EN BIT(31)
+
+#define LCDIFV3_PANIC0_THRES 0x238
+#define   PANIC0_THRES_LOW(x) (((x) & 0x1ff) << 16)
+#define   PANIC0_THRES_HIGH(x) ((x) & 0x1ff)
 
 struct lcdifv3_priv {
 	void __iomem *base;
@@ -182,6 +188,15 @@ static int lcdifv3_video_sync(struct udevice *dev)
 	return 0;
 }
 
+static void lcdifv3_enable_plane_panic(struct lcdifv3_priv *priv)
+{
+	/* Request higher NoC priority before the 512-entry FIFO underruns. */
+	writel(PANIC0_THRES_LOW(171) | PANIC0_THRES_HIGH(341),
+	       priv->base + LCDIFV3_PANIC0_THRES);
+	writel(INT_ENABLE_D1_PLANE_PANIC_EN,
+	       priv->base + LCDIFV3_INT_ENABLE_D1);
+}
+
 static void lcdifv3_init(struct udevice *dev, struct display_timing *timings)
 {
 	struct video_uc_plat *plat = dev_get_uclass_plat(dev);
@@ -192,6 +207,7 @@ static void lcdifv3_init(struct udevice *dev, struct display_timing *timings)
 	writel(CTRL_SW_RESET | CTRL_CLK_GATE, priv->base + LCDIFV3_CTRL_CLR);
 	udelay(10);
 
+	lcdifv3_enable_plane_panic(priv);
 	lcdifv3_set_mode(priv, timings);
 
 	writel(plat->base & 0xFFFFFFFF, priv->base + LCDIFV3_CTRLDESCL_LOW0_4);
