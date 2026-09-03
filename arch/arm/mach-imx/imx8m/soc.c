@@ -23,6 +23,7 @@
 #include <asm/armv8/mmu.h>
 #include <dm/uclass.h>
 #include <dm/device.h>
+#include <dm/device-internal.h>
 #include <efi_loader.h>
 #include <env.h>
 #include <env_internal.h>
@@ -1091,10 +1092,29 @@ static int check_mipi_dsi_nodes(void *blob)
 
 void board_quiesce_devices(void)
 {
+	struct uclass *uc;
+	struct udevice *dev;
+	int ret;
+
 #ifdef CONFIG_USB_DWC3
 	if (is_usb_boot())
 		disconnect_from_pc();
 #endif
+
+	if (CONFIG_IS_ENABLED(VIDEO_REMOVE)) {
+		ret = uclass_get(UCLASS_VIDEO, &uc);
+		if (!ret) {
+			uclass_foreach_dev(dev, uc) {
+				if (!device_active(dev))
+					continue;
+
+				ret = device_remove(dev, DM_REMOVE_NORMAL);
+				if (ret)
+					printf("Cannot remove video device '%s' (err=%d)\n",
+					       dev->name, ret);
+			}
+		}
+	}
 }
 
 int disable_vpu_nodes(void *blob)
