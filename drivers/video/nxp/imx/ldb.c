@@ -11,6 +11,7 @@
 #include <clk.h>
 #include <dm.h>
 #include <dm/device_compat.h>
+#include <dm/device-internal.h>
 #include <log.h>
 #include <panel.h>
 #include <string.h>
@@ -266,6 +267,30 @@ dis_clk:
 	return ret;
 }
 
+static int imx_ldb_remove(struct udevice *dev)
+{
+	struct imx_ldb_priv *priv = dev_get_priv(dev);
+	int ret;
+
+	if (priv->lvds1) {
+		ret = device_remove(priv->lvds1, DM_REMOVE_NORMAL);
+		if (ret)
+			dev_warn(dev, "failed to remove LVDS panel 1 (%d)\n", ret);
+	}
+
+	if (priv->lvds2) {
+		ret = device_remove(priv->lvds2, DM_REMOVE_NORMAL);
+		if (ret)
+			dev_warn(dev, "failed to remove LVDS panel 2 (%d)\n", ret);
+	}
+
+	writel(0, priv->ldb_ctrl);
+	writel(0, priv->lvds_ctrl);
+	clk_disable(&priv->ldb_clk);
+
+	return 0;
+}
+
 struct video_bridge_ops imx_ldb_ops = {
 	.attach = imx_ldb_attach,
 	.set_backlight	= imx_ldb_set_backlight,
@@ -281,6 +306,7 @@ U_BOOT_DRIVER(imx_ldb) = {
 	.id = UCLASS_VIDEO_BRIDGE,
 	.of_match = imx_ldb_ids,
 	.probe = imx_ldb_probe,
+	.remove = imx_ldb_remove,
 	.of_to_plat = imx_ldb_of_to_plat,
 	.ops = &imx_ldb_ops,
 	.priv_auto = sizeof(struct imx_ldb_priv),

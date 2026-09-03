@@ -10,6 +10,8 @@
 #include <asm/mach-imx/dma.h>
 #include <clk.h>
 #include <dm.h>
+#include <dm/device_compat.h>
+#include <dm/device-internal.h>
 #include <panel.h>
 #include <power-domain.h>
 #include <video.h>
@@ -49,6 +51,9 @@
 #define   VSYN_HSYN_PW_H(x) ((x) & 0xffff)
 #define   VSYN_HSYN_PW_V(x) ((x) << 16)
 
+#define LCDIFV3_INT_STATUS_D0 0x24
+#define   INT_STATUS_D0_VS_BLANK BIT(2)
+
 #define LCDIFV3_CTRLDESCL0_1 0x200
 #define   CTRLDESCL0_1_WIDTH(x) ((x) & 0xffff)
 #define   CTRLDESCL0_1_HEIGHT(x) ((x) << 16)
@@ -69,6 +74,8 @@
 struct lcdifv3_priv {
 	void __iomem *base;
 	struct clk pix_clk;
+	struct clk axi_clk;
+	struct clk disp_axi_clk;
 	struct power_domain pd;
 	struct udevice *panel;
 	struct udevice *bridge;
@@ -140,6 +147,29 @@ static void lcdifv3_enable_controller(struct lcdifv3_priv *priv)
 	writel(reg, priv->base + LCDIFV3_CTRLDESCL0_5);
 }
 
+static void lcdifv3_disable_controller(struct lcdifv3_priv *priv)
+{
+	int timeout = 1000000;
+	u32 reg;
+
+	/* Stop the controller on a frame boundary when possible. */
+	writel(INT_STATUS_D0_VS_BLANK, priv->base + LCDIFV3_INT_STATUS_D0);
+	while (--timeout) {
+		if (readl(priv->base + LCDIFV3_INT_STATUS_D0) &
+		    INT_STATUS_D0_VS_BLANK)
+			break;
+		udelay(1);
+	}
+
+	reg = readl(priv->base + LCDIFV3_CTRLDESCL0_5);
+	reg &= ~CTRLDESCL0_5_EN;
+	writel(reg, priv->base + LCDIFV3_CTRLDESCL0_5);
+
+	reg = readl(priv->base + LCDIFV3_DISP_PARA);
+	reg &= ~DISP_PARA_DISP_ON;
+	writel(reg, priv->base + LCDIFV3_DISP_PARA);
+}
+
 static int lcdifv3_video_sync(struct udevice *dev)
 {
 	struct lcdifv3_priv *priv = dev_get_priv(dev);
@@ -178,7 +208,6 @@ static int lcdifv3_video_probe(struct udevice *dev)
 	struct video_uc_plat *plat = dev_get_uclass_plat(dev);
 	struct video_priv *uc_priv = dev_get_uclass_priv(dev);
 	struct lcdifv3_priv *priv = dev_get_priv(dev);
-	struct clk axi_clk, disp_axi_clk;
 	struct display_timing timings;
 	u32 fb_start, fb_end;
 	int ret;
@@ -191,11 +220,11 @@ static int lcdifv3_video_probe(struct udevice *dev)
 	if (ret < 0)
 		return ret;
 
-	ret = clk_get_by_name(dev, "axi", &axi_clk);
+	ret = clk_get_by_name(dev, "axi", &priv->axi_clk);
 	if (ret < 0)
 		return ret;
 
-	ret = clk_get_by_name(dev, "disp_axi", &disp_axi_clk);
+	ret = clk_get_by_name(dev, "disp_axi", &priv->disp_axi_clk);
 	if (ret < 0)
 		return ret;
 
@@ -207,11 +236,11 @@ static int lcdifv3_video_probe(struct udevice *dev)
 	if (ret)
 		goto dis_pd;
 
-	ret = clk_enable(&axi_clk);
+	ret = clk_enable(&priv->axi_clk);
 	if (ret)
 		goto dis_pix_clk;
 
-	ret = clk_enable(&disp_axi_clk);
+	ret = clk_enable(&priv->disp_axi_clk);
 	if (ret)
 		goto dis_axi_clk;
 
@@ -272,15 +301,36 @@ static int lcdifv3_video_probe(struct udevice *dev)
 	return 0;
 
 dis_clks:
-	clk_disable(&disp_axi_clk);
+	clk_disable(&priv->disp_axi_clk);
 dis_axi_clk:
-	clk_disable(&axi_clk);
+	clk_disable(&priv->axi_clk);
 dis_pix_clk:
 	clk_disable(&priv->pix_clk);
 dis_pd:
 	power_domain_off(&priv->pd);
 
 	return ret;
+}
+
+static int lcdifv3_video_remove(struct udevice *dev)
+{
+	struct lcdifv3_priv *priv = dev_get_priv(dev);
+	int ret;
+
+	lcdifv3_disable_controller(priv);
+
+	if (priv->bridge) {
+		ret = device_remove(priv->bridge, DM_REMOVE_NORMAL);
+		if (ret)
+			dev_warn(dev, "failed to remove bridge (%d)\n", ret);
+	}
+
+	clk_disable(&priv->disp_axi_clk);
+	clk_disable(&priv->axi_clk);
+	clk_disable(&priv->pix_clk);
+	power_domain_off(&priv->pd);
+
+	return 0;
 }
 
 static int lcdifv3_video_bind(struct udevice *dev)
@@ -309,6 +359,7 @@ U_BOOT_DRIVER(lcdifv3_video) = {
 	.bind = lcdifv3_video_bind,
 	.ops = &lcdifv3_video_ops,
 	.probe = lcdifv3_video_probe,
+	.remove = lcdifv3_video_remove,
 	.priv_auto = sizeof(struct lcdifv3_priv),
 	.flags = DM_FLAG_PRE_RELOC | DM_FLAG_OS_PREPARE,
 };
