@@ -205,6 +205,7 @@ int board_late_init(void)
 
 	/* SoM Features ENV */
 	env_set("som_has_wbe", (ep->features & VAR_EEPROM_F_WBE) ? "1" : "0");
+	env_set("som_has_tpm", (ep->features & VAR_EEPROM_F_TPM) ? "1" : "0");
 
 	/* SoM Rev and Board name ENV */
 	snprintf(som_rev, CARRIER_REV_LEN, "%ld.%ld", SOMREV_MAJOR(ep->somrev), SOMREV_MINOR(ep->somrev));
