@@ -20,6 +20,7 @@
 #define VAR_EEPROM_F_ETH		BIT(1)
 #define VAR_EEPROM_F_AUDIO		BIT(2)
 #define VAR_EEPROM_F_WBE		BIT(3)
+#define VAR_EEPROM_F_TPM		BIT(4)
 
 /* Helpers to extract the major and minor versions from somrev */
 #define SOMREV_MINOR(val) ((val) & GENMASK(4, 0))
