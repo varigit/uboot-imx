@@ -429,12 +429,64 @@ static void board_v2_fdt_fixup(void *fdt_blob)
 	}
 }
 
+static int board_som_tpm_fdt_fixup(void *fdt_blob)
+{
+	const char *som_tpm_path = "/soc/bus@42000000/i2c@426e0000/st33ktpm2i@2f";
+	const char *carrier_tpm_path = "/soc/bus@42000000/i2c@426e0000/st33ktpm2xi2c@2e";
+	int node_offset, ret;
+
+	/* Increase the size of the device tree a bit to modify the "status" properties */
+	ret = fdt_increase_size(fdt_blob, 32);
+	if (ret < 0) {
+		printf("%s: Couldn't increase size of device tree: %s\n", __func__,
+			fdt_strerror(ret));
+		return ret;
+	}
+
+	/* Find the TPM node st33ktpm2i@2f on the SoM */
+	node_offset = fdt_path_offset(fdt_blob, som_tpm_path);
+	if (node_offset < 0) {
+		printf("%s: Couldn't find %s: %s\n", __func__, som_tpm_path,
+			fdt_strerror(node_offset));
+		return node_offset;
+	}
+
+	/* Set st33ktpm2i@2f status property to "okay" */
+	ret = fdt_set_node_status(fdt_blob, node_offset, FDT_STATUS_OKAY);
+	if (ret < 0) {
+		printf("%s: Couldn't set status of %s node: %s\n", __func__, som_tpm_path,
+			fdt_strerror(ret));
+		return ret;
+	}
+
+	/* Find the TPM node st33ktpm2xi2c@2e on the Sonata-Board */
+	node_offset = fdt_path_offset(fdt_blob, carrier_tpm_path);
+	if (node_offset < 0) {
+		printf("%s: Couldn't find %s: %s\n", __func__, carrier_tpm_path,
+			fdt_strerror(node_offset));
+		return node_offset;
+	}
+
+	/* Set st33ktpm2xi2c@2e status property to "disabled" */
+	ret = fdt_set_node_status(fdt_blob, node_offset, FDT_STATUS_DISABLED);
+	if (ret < 0) {
+		printf("%s: Couldn't set status of %s node: %s\n", __func__, carrier_tpm_path,
+			fdt_strerror(ret));
+		return ret;
+	}
+
+	return 0;
+}
+
 int board_fix_fdt(void *fdt)
 {
 	struct var_eeprom *ep = VAR_EEPROM_DATA;
 	if (htons(ep->magic) == VAR_DART_EEPROM_MAGIC) {
-		if (SOMREV_MAJOR(ep->somrev) == 2)
+		if (SOMREV_MAJOR(ep->somrev) == 2) {
 			board_v2_fdt_fixup(fdt);
+			if (ep->features & VAR_EEPROM_F_TPM)
+				board_som_tpm_fdt_fixup(fdt);
+		}
 	} else {
 		printf("%s: Invalid EEPROM magic 0x%hx, expected 0x%hx\n", __func__,
 			   htons(ep->magic), VAR_DART_EEPROM_MAGIC);
