@@ -29,6 +29,17 @@
 	status = "okay";
 };
 
+&lpi2c8 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	st33ktpm2i: st33ktpm2i@2f {
+		compatible = "tcg,tpm-tis-i2c";
+		reg = <0x2f>;
+		status = "disabled";
+	};
+};
+
 &netc_emdio {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_emdio>, <&pinctrl_phy0res>;
