@@ -928,6 +928,7 @@ dtb-$(CONFIG_ARCH_IMX8M) += \
 	imx8mm-mx8menlo.dtb \
 	imx8mm-phg.dtb \
 	imx8mm-var-dart-sonataboard.dtb \
+	imx8mm-var-dart-3.x-sonataboard.dtb \
 	imx8mm-var-som-symphony.dtb \
 	imx8mq-cm.dtb \
 	imx8mn-ddr4-ab2.dtb \
