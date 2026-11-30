@@ -479,7 +479,8 @@ int var_carrier_eeprom_is_valid(struct var_carrier_eeprom *ep)
 void var_carrier_eeprom_get_revision(struct var_carrier_eeprom *ep, char *rev, size_t size)
 {
 	if (var_carrier_eeprom_is_valid(ep))
-		strlcpy(rev, (const char *)ep->carrier_rev, size);
+		snprintf(rev, size, "%.*s", (int)sizeof(ep->carrier_rev),
+			 (const char *)ep->carrier_rev);
 	else
-		strlcpy(rev, "undefined", size);
+		snprintf(rev, size, "%s", "undefined");
 }
