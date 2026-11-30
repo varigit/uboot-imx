@@ -481,12 +481,13 @@ void var_carrier_eeprom_get_revision(struct var_carrier_eeprom *ep,
 				     char *rev, size_t size, int som_type)
 {
 	if (var_carrier_eeprom_is_valid(ep)) {
-		strncpy(rev, (const char *)ep->carrier_rev, size);
+		snprintf(rev, size, "%.*s", (int)sizeof(ep->carrier_rev),
+			 (const char *)ep->carrier_rev);
 	} else { /* Default values if EEPROM can't be read */
 		if (som_type == VAR_DART)
-			strncpy(rev, "sonata", size);
+			snprintf(rev, size, %s, "sonata");
 		else
-			strncpy(rev, "symphony", size);
+			snprintf(rev, size, %s, "symphony");
 	}
 }
 
