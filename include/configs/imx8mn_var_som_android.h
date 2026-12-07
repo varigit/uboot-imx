@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: GPL-2.0+ */
+/*
+ * Copyright 2021 NXP
+ * Copyright 2021-2026 Variscite Ltd.
+ */
+
+#ifndef IMX8MN_VAR_SOM_ANDROID_H
+#define IMX8MN_VAR_SOM_ANDROID_H
+
+#define FSL_FASTBOOT_FB_DEV "mmc"
+
+#ifdef CONFIG_SPL_BUILD
+/* malloc f used before GD_FLG_FULL_MALLOC_INIT set */
+#define CFG_MALLOC_F_ADDR 0x970000
+#endif
+
+/* Enable mcu firmware flash */
+#ifdef CONFIG_FLASH_MCUFIRMWARE_SUPPORT
+#define ANDROID_MCU_FRIMWARE_DEV_TYPE     DEV_MMC
+#define ANDROID_MCU_FIRMWARE_START        0x500000
+#define ANDROID_MCU_OS_PARTITION_SIZE     0x40000
+#define ANDROID_MCU_FIRMWARE_SIZE         0x20000
+#define ANDROID_MCU_FIRMWARE_HEADER_STACK 0x20020000
+#endif
+
+#define CFG_SYS_SPL_PTE_RAM_BASE    0x41580000
+
+#ifdef CONFIG_IMX_TRUSTY_OS
+#define BOOTLOADER_RBIDX_OFFSET  0x3FE000
+#define BOOTLOADER_RBIDX_START   0x3FF000
+#define BOOTLOADER_RBIDX_LEN     0x08
+#define BOOTLOADER_RBIDX_INITVAL 0
+
+#define AVB_RPMB
+#define KEYSLOT_HWPARTITION_ID   2
+#define KEYSLOT_BLKS             0x1FFF
+#define NS_ARCH_ARM64            1
+#endif
+
+#endif /* IMX8MN_VAR_SOM_ANDROID_H */
