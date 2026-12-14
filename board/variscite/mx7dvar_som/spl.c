@@ -19,8 +19,10 @@
 /* Initialized to dummy value to not be in the BSS section */
 struct mx7d_var_eeprom e = {1};
 
-#define CHECK_BITS_SET	0x80000000
-#define END_OF_TABLE	0x00000000
+#define CHECK_BITS_SET		0x80000000
+#define END_OF_TABLE		0x00000000
+#define DCD_CHECK_BITS_WORDS	3
+#define DCD_WRITE_WORDS		2
 
 #define I2C_PAD_CTRL    (PAD_CTL_DSE_3P3V_32OHM | PAD_CTL_SRE_SLOW | \
 	PAD_CTL_HYS | PAD_CTL_PUE | PAD_CTL_PUS_PU100KOHM)
@@ -166,8 +168,20 @@ static inline void check_bits_set(u32 reg, u32 mask)
 static void ddr_init(u32 *table, int size)
 {
 	int i;
+	int words = 0;
 
-	for (i = 0; i < size; i += 2) {
+	/* Check the whole table before programming the DDR controller. */
+	for (i = 0; i < size; i += words) {
+		if (table[i] == END_OF_TABLE)
+			break;
+
+		words = table[i] == CHECK_BITS_SET ?
+			DCD_CHECK_BITS_WORDS : DCD_WRITE_WORDS;
+		if (size - i < words)
+			panic("Truncated DDR command at word %d", i);
+	}
+
+	for (i = 0; i < size; i += DCD_WRITE_WORDS) {
 		if (table[i] == CHECK_BITS_SET) {
 			++i;
 			eeprom_debug("check_bits_set(0x%x, 0x%x);\n", table[i], table[i + 1]);
