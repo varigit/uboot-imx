@@ -130,24 +130,20 @@ static void board_ver_detect(void)
 }
 #endif
 
-static int mx7d_var_eeprom_get_ram_size(void)
+int dram_init(void)
 {
 	struct mx7d_var_eeprom *e = VAR_EEPROM_DATA;
 
-	if (!mx7d_var_eeprom_is_valid(e))
+	if (!mx7d_var_eeprom_is_valid(e)) {
+		gd->ram_size = get_ram_size((void *)PHYS_SDRAM, PHYS_SDRAM_SIZE);
+		return 0;
+	}
+
+	if (e->dram_size < PHYS_MIN_SDRAM_SIZE / SZ_128M ||
+	    e->dram_size > SZ_2G / SZ_128M)
 		return -EINVAL;
 
-	return (e->dram_size * SZ_128M);
-}
-
-int dram_init(void)
-{
-	int eeprom_ram_size = mx7d_var_eeprom_get_ram_size();
-
-	if (eeprom_ram_size > 0)
-		gd->ram_size = eeprom_ram_size;
-	else
-		gd->ram_size = get_ram_size((void *)PHYS_SDRAM, PHYS_SDRAM_SIZE);
+	gd->ram_size = (phys_size_t)e->dram_size * SZ_128M;
 
 	return 0;
 }
