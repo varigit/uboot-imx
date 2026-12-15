@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: GPL-2.0+
+
+#include "imx95-var-dart-sonataboard-u-boot.dtsi"

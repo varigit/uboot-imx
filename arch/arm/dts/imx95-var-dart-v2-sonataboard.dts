@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "imx95-var-dart-sonataboard.dts"
+
+/ {
+	model = "Variscite DART-MX95 V2";
+};
+
+/delete-node/ &ethphy0;
+
+&netc_emdio {
+	ethphy0_v2: ethernet-phy@4 {
+		reg = <4>;
+		reset-gpios = <&gpio2 18 GPIO_ACTIVE_LOW>;
+		reset-assert-us = <10000>;
+		reset-deassert-us = <100000>;
+		ti,min-output-impedance;
+	};
+};
+
+&enetc_port0 {
+	phy-handle = <&ethphy0_v2>;
+};
+
+&pinctrl_phy0res {
+	fsl,pins = <
+		IMX95_PAD_GPIO_IO18__GPIO2_IO_BIT18	0x31e
+	>;
+};
