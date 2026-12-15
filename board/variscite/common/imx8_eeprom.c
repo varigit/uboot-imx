@@ -411,7 +411,7 @@ void var_eeprom_apply_dram_fixup(struct var_eeprom *ep, struct dram_fixup_param 
 			    struct dram_cfg_param *table, int table_size)
 {
 	struct dram_fixup_param *fixup = fixup_regs;
-	int i = 0;
+	int i;
 
 	debug("%s: Applying fixups\n", __func__);
 
@@ -421,7 +421,7 @@ void var_eeprom_apply_dram_fixup(struct var_eeprom *ep, struct dram_fixup_param 
 			continue;
 
 		/* Apply fixups */
-		for (; i < table_size; i++) {
+		for (i = 0; i < table_size; i++) {
 			if (table[i].reg == fixup->reg && table[i].val == fixup->old_val) {
 				debug("%s: Updating 0x%08x: 0x%08x -> 0x%08x\n",
 					__func__, fixup->reg, fixup->old_val, fixup->new_val);
