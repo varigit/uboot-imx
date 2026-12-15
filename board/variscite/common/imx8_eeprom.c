@@ -268,9 +268,9 @@ void var_eeprom_print_prod_info(struct var_eeprom *ep)
  * @table_size       - number of rows in DDR table
  */
 static void adjust_dram_table(u8 adj_table_offset, u8 adj_table_size,
-			      struct dram_cfg_param *table, u8 table_size)
+			      struct dram_cfg_param *table, unsigned int table_size)
 {
-	int i, j = 0;
+	unsigned int i, j = 0;
 	u8 off = adj_table_offset;
 	struct dram_cfg_param adj_table_row;
 	int ret;
