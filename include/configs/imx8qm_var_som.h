@@ -113,7 +113,7 @@
 	"loadbootenv=load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bootdir}/${bootenv}\0" \
 	"importbootenv=echo Importing environment from mmc ...; " \
 		"env import -t -r $loadaddr $filesize\0" \
-	"loadimage=load mmc ${mmcdev}:${mmcpart} ${img_addr} ${bootdir}/${image};" \
+	"loadimage=load mmc ${mmcdev}:${mmcpart} ${img_addr} ${bootdir}/${image} && " \
 		"unzip ${img_addr} ${loadaddr}\0" \
 	"findfdt=" \
 		"if test $fdt_file = undefined; then " \
@@ -176,7 +176,8 @@
 			"run optargs; " \
 			"run auth_os; " \
 		"else " \
-			"${get_cmd} ${img_addr} ${image}; unzip ${img_addr} ${loadaddr};" \
+			"${get_cmd} ${img_addr} ${image} || exit 1; " \
+			"unzip ${img_addr} ${loadaddr} || exit 1; " \
 			"run netargs; " \
 			"run optargs; " \
 			"run findfdt; " \
