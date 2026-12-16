@@ -178,7 +178,10 @@ int board_late_init(void)
 	var_carrier_eeprom_read(CARRIER_EEPROM_BUS, CARRIER_EEPROM_ADDR, &carrier_eeprom);
 	var_carrier_eeprom_get_revision(&carrier_eeprom, carrier_rev, sizeof(carrier_rev));
 	env_set("carrier_rev", carrier_rev);
-	if (var_carrier_eeprom_get_name(&carrier_eeprom, carrier_name) > 0)
+	/* Linux uses unqualified Symphony names for carrier 2.1. */
+	if (!strcmp(carrier_rev, "sym-2.0"))
+		env_set("carrier_name", "symphony-2.0");
+	else if (var_carrier_eeprom_get_name(&carrier_eeprom, carrier_name) > 0)
 		env_set("carrier_name", carrier_name);
 
 	/* SoM Features ENV */
