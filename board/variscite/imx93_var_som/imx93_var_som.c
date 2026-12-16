@@ -152,8 +152,6 @@ int board_late_init(void)
 		env_set("carrier_name", "sonata");
 	else if (!strncmp(carrier_rev, "sym-2", 5))
 		env_set("carrier_name", "symphony");
-	else if (!strncmp(carrier_rev, "sym-1", 5))
-		env_set("carrier_name", "symphony-1.x");
 	else
 		env_set("carrier_name", "undefined");
 

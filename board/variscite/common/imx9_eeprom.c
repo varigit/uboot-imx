@@ -520,9 +520,7 @@ int var_carrier_eeprom_get_name(struct var_carrier_eeprom *ep,
 	strncpy(name, carrier_rev, len);
 	name[len] = '\0';
 
-	if (!strcmp(name, "dt8m"))
-		strcpy(name, "dt8mcustomboard");
-	else if (!strcmp(name, "sym"))
+	if (!strcmp(name, "sym"))
 		strcpy(name, "symphony");
 	else if (!strcmp(name, "sonata"))
 		strcpy(name, "sonata");
