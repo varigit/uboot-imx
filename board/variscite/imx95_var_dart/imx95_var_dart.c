@@ -203,6 +203,9 @@ int board_late_init(void)
 #endif
 
 	/* SoM Features ENV */
+	env_set("som_has_tpm", (ntohs(ep->magic) == VAR_DART_EEPROM_MAGIC &&
+				SOMREV_MAJOR(ep->somrev) == 2 &&
+				(ep->features & VAR_EEPROM_F_TPM)) ? "1" : "0");
 	env_set("som_has_wbe", (ep->features & VAR_EEPROM_F_WBE) ? "1" : "0");
 
 	/* SoM Rev and Board name ENV */
