@@ -284,8 +284,11 @@ int board_fit_config_name_match(const char *name)
 {
 	const struct var_eeprom *ep = VAR_EEPROM_DATA;
 
-	if (ntohs(ep->magic) == VAR_DART_EEPROM_MAGIC && SOMREV_MAJOR(ep->somrev) == 2)
+	if (ntohs(ep->magic) == VAR_DART_EEPROM_MAGIC && SOMREV_MAJOR(ep->somrev) == 2) {
+		if (ep->features & VAR_EEPROM_F_TPM)
+			return strcmp(name, "imx95-var-dart-v2-tpm-sonataboard");
 		return strcmp(name, "imx95-var-dart-v2-sonataboard");
+	}
 
 	return strcmp(name, CONFIG_DEFAULT_DEVICE_TREE);
 }

@@ -962,6 +962,7 @@ dtb-$(CONFIG_ARCH_IMX9) += \
 	imx95-19x19-verdin.dtb \
 	imx95-var-dart-sonataboard.dtb \
 	imx95-var-dart-v2-sonataboard.dtb \
+	imx95-var-dart-v2-tpm-sonataboard.dtb \
 	imx952-evk.dtb \
 	imx952-frdm.dtb \
 	imx943-orangebox.dtb \
