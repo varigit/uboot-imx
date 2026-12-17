@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "imx95-var-dart-v2-sonataboard.dts"
+
+&lpi2c8 {
+	st33ktpm2i@2f {
+		compatible = "tcg,tpm-tis-i2c";
+		reg = <0x2f>;
+	};
+};
+
+&st33ktpm2xi2c {
+	status = "disabled";
+};
