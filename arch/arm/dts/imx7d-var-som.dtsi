@@ -5,6 +5,10 @@
 #include <dt-bindings/input/input.h>
 #include "imx7d.dtsi"
 
+/* VAR-SOM-MX7 pad modes missing from the upstream i.MX7D pin definitions. */
+#define MX7D_PAD_ECSPI1_SS0__DISABLED			0x0174 0x03E4 0x0000 0x4 0x0
+#define MX7D_PAD_LPSR_GPIO1_IO03__OSC32K_32K_OUT	0x000C 0x003C 0x0000 0x4 0x0
+
 / {
 	model = "Variscite i.MX7 Dual VAR-SOM-MX7";
 	compatible = "variscite,imx7-var-som", "fsl,imx7d";
