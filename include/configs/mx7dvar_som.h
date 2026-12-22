@@ -177,7 +177,7 @@
 				"else " \
 					"setenv codec_suffix; " \
 				"fi; " \
-				"setenv fdt_file imx7d-var-som${ver_suffix}${storage_suffix}${m4_suffix}${codec_suffix}.dtb; " \
+				"setenv fdt_file imx7d-var-som${ver_suffix}${storage_suffix}${m4_suffix}${codec_suffix}-mx7customboard.dtb; " \
 			"fi; " \
 			"if test $fdt_file = undefined; then " \
 				"echo WARNING: Could not determine dtb to use; " \
