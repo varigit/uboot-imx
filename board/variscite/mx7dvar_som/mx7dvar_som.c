@@ -6,6 +6,7 @@
  * Author: Eran Matityahu <eran.m@variscite.com>
  */
 
+#include <bootm.h>
 #include <command.h>
 #include <display_options.h>
 #include <env.h>
@@ -159,6 +160,8 @@ static const iomux_v3_cfg_t uart1_pads[] = {
 };
 
 #ifdef CONFIG_VIDEO
+static struct gpio_desc lcd_backlight;
+
 static const iomux_v3_cfg_t pwm_pads[] = {
 	/* Use GPIO for Brightness adjustment, duty cycle = period */
 	MX7D_PAD_GPIO1_IO02__GPIO1_IO2 | MUX_PAD_CTRL(NO_PAD_CTRL),
@@ -183,11 +186,21 @@ static int setup_lcd(void)
 		return -ENODEV;
 	}
 
-	dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT | GPIOD_IS_OUT_ACTIVE);
-	/* Set Brightness to high */
-	dm_gpio_set_value(&desc, 1);
+	ret = dm_gpio_set_dir_flags(&desc, GPIOD_IS_OUT | GPIOD_IS_OUT_ACTIVE);
+	if (ret) {
+		dm_gpio_free(desc.dev, &desc);
+		return ret;
+	}
 
+	lcd_backlight = desc;
 	return 0;
+}
+
+void board_preboot_os(void)
+{
+	/* Blank the panel before the LCDIF is stopped for handoff. */
+	if (dm_gpio_is_valid(&lcd_backlight))
+		dm_gpio_set_value(&lcd_backlight, 0);
 }
 
 #ifdef CONFIG_SPLASH_SCREEN
