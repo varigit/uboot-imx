@@ -54,7 +54,8 @@ struct __packed var_eeprom
 	u8 version;			/* 36-0x24 - EEPROM version     */
 	u8 features;			/* 37-0x25 - SOM features       */
 	u8 dramsize;			/* 38-0x26 - DRAM size          */
-	u8 reserved[5];			/* 39 0x27 - reserved           */
+	u8 dram_org;			/* 39 0x27 - DRAM organization (only i.MX95) */
+	u8 reserved[4];			/* 40 0x28 - reserved           */
 	u32 ddr_crc32;			/* 44-0x2c - CRC32 of DDR DATAi */
 	u16 ddr_vic;			/* 48-0x30 - DDR VIC PN         */
 	u16 off[DRAM_TABLE_NUM + 1];	/* 50-0x32 - DRAM table offsets */
